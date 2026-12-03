@@ -46,3 +46,7 @@ After building, run the executable with `--render-previews` to generate PNGs of 
 mkdir -p build/previews
 "build/星灯圣诞树.app/Contents/MacOS/StarlightNoel" --render-previews build/previews
 ```
+
+## GitHub Actions
+
+The [Build macOS ARM64 workflow](.github/workflows/macos-arm64.yml) runs on pushes to `main` and on pull requests. It checks the app signature and architecture, runs the preview checks, and uploads an ARM64 app archive under **Artifacts** on the workflow run page. These builds are ad hoc signed for local use.

@@ -1,0 +1,45 @@
+name: Build macOS ARM64
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build the app
+        run: ./scripts/build.sh
+
+      - name: Verify architecture and render previews
+        run: |
+          app="build/星灯圣诞树.app"
+          executable="$app/Contents/MacOS/StarlightNoel"
+          test "$(lipo -archs "$executable")" = arm64
+          codesign --verify --deep --strict "$app"
+          mkdir -p build/previews
+          "$executable" --render-previews build/previews
+          test -s "build/previews/聚合.png"
+          test -s "build/previews/散开.png"
+
+      - name: Package the app
+        run: ditto -c -k --norsrc --noextattr --noqtn --keepParent "build/星灯圣诞树.app" build/Starlight-Christmas-Tree-macOS-arm64.zip
+
+      - name: Upload the ARM64 app
+        uses: actions/upload-artifact@v6
+        with:
+          name: starlight-christmas-tree-macos-arm64
+          path: build/Starlight-Christmas-Tree-macOS-arm64.zip
+          if-no-files-found: error
+          retention-days: 14
