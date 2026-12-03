@@ -3,6 +3,7 @@ name: Build macOS ARM64
 on:
   push:
     branches: [main]
+    tags: ["v[0-9]*"]
   pull_request:
   workflow_dispatch:
 
@@ -43,3 +44,40 @@ jobs:
           path: build/Starlight-Christmas-Tree-macOS-arm64.zip
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+    steps:
+      - name: Download the verified ARM64 app
+        uses: actions/download-artifact@v8
+        with:
+          name: starlight-christmas-tree-macos-arm64
+          path: release
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          archive="release/Starlight-Christmas-Tree-macOS-arm64.zip"
+          test -s "$archive"
+
+          if has_asset="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets | any(.name == "Starlight-Christmas-Tree-macOS-arm64.zip")')"; then
+            if [ "$has_asset" = "false" ]; then
+              gh release upload "$RELEASE_TAG" "$archive"
+            fi
+          else
+            gh release create "$RELEASE_TAG" "$archive" \
+              --verify-tag \
+              --title "Starlight Christmas Tree $RELEASE_TAG" \
+              --notes "Download the ARM64 ZIP and extract it to open the app on an Apple silicon Mac running macOS 14 or later. The app is ad hoc signed and has not been notarized." \
+              --generate-notes
+          fi

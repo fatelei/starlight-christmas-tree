@@ -6,6 +6,10 @@ Starlight Christmas Tree (星灯圣诞树) is a native macOS app that lets you u
 
 **macOS 14 or later on an Apple silicon Mac (ARM64).** Intel Macs are currently unsupported. The app previously compiled for x86_64, but launch, camera gestures, and recording have not been verified on Intel hardware.
 
+## Download
+
+[Download the latest macOS ARM64 ZIP](https://github.com/fatelei/starlight-christmas-tree/releases/latest/download/Starlight-Christmas-Tree-macOS-arm64.zip), extract it, and open **星灯圣诞树**. The distributed app is ad hoc signed and has not been notarized.
+
 ## Build and open
 
 Install Xcode with the macOS SDK, then run these commands from the repository root in a native ARM64 terminal.
@@ -50,3 +54,5 @@ mkdir -p build/previews
 ## GitHub Actions
 
 The [Build macOS ARM64 workflow](.github/workflows/macos-arm64.yml) runs on pushes to `main` and on pull requests. It checks the app signature and architecture, runs the preview checks, and uploads an ARM64 app archive under **Artifacts** on the workflow run page. These builds are ad hoc signed for local use.
+
+Pushing a version tag such as `v1.2.0` runs the same ARM64 checks and publishes the verified ZIP as a [GitHub Release](https://github.com/fatelei/starlight-christmas-tree/releases).
